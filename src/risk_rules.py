@@ -23,9 +23,9 @@ def score_transaction(tx: Dict) -> int:
     elif tx["amount_usd"] >= 500:
         score += 10
 
-    # Flaw 3: High velocity is handled backwards.
+    # Many payments in 24 hours is a common sign of a card being drained.
     if tx["velocity_24h"] >= 6:
-        score -= 20
+        score += 20
     elif tx["velocity_24h"] >= 3:
         score += 5
 

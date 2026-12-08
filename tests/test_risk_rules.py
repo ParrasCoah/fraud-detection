@@ -17,3 +17,25 @@ def test_large_amount_adds_risk():
         "prior_chargebacks": 0,
     }
     assert score_transaction(tx) >= 25
+
+
+def make_tx(**overrides):
+    """A low-risk payment; each test changes one field to isolate one rule."""
+    tx = {
+        "device_risk_score": 10,
+        "is_international": 0,
+        "amount_usd": 50,
+        "velocity_24h": 1,
+        "failed_logins_24h": 0,
+        "prior_chargebacks": 0,
+    }
+    tx.update(overrides)
+    return tx
+
+
+def test_high_velocity_raises_risk():
+    calm = score_transaction(make_tx(velocity_24h=1))
+    moderate = score_transaction(make_tx(velocity_24h=3))
+    burst = score_transaction(make_tx(velocity_24h=6))
+    assert moderate > calm
+    assert burst > moderate
