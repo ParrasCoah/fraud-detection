@@ -39,3 +39,11 @@ def test_high_velocity_raises_risk():
     burst = score_transaction(make_tx(velocity_24h=6))
     assert moderate > calm
     assert burst > moderate
+
+
+def test_risky_device_raises_risk():
+    safe = score_transaction(make_tx(device_risk_score=10))
+    suspicious = score_transaction(make_tx(device_risk_score=40))
+    very_risky = score_transaction(make_tx(device_risk_score=70))
+    assert suspicious > safe
+    assert very_risky > suspicious
