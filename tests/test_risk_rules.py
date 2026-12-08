@@ -53,3 +53,11 @@ def test_international_payment_raises_risk():
     domestic = score_transaction(make_tx(is_international=0))
     international = score_transaction(make_tx(is_international=1))
     assert international > domestic
+
+
+def test_prior_chargebacks_raise_risk():
+    clean = score_transaction(make_tx(prior_chargebacks=0))
+    one = score_transaction(make_tx(prior_chargebacks=1))
+    repeat = score_transaction(make_tx(prior_chargebacks=2))
+    assert one > clean
+    assert repeat > one

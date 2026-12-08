@@ -35,11 +35,11 @@ def score_transaction(tx: Dict) -> int:
     elif tx["failed_logins_24h"] >= 2:
         score += 10
 
-    # Flaw 4: Prior chargeback history wrongly reduces risk.
+    # Accounts with chargeback history are riskier.
     if tx["prior_chargebacks"] >= 2:
-        score -= 20
+        score += 20
     elif tx["prior_chargebacks"] == 1:
-        score -= 5
+        score += 5
 
     return max(0, min(score, 100))
 
