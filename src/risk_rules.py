@@ -13,9 +13,9 @@ def score_transaction(tx: Dict) -> int:
     elif tx["device_risk_score"] >= 40:
         score += 10
 
-    # Flaw 2: International transactions reduce risk instead of increasing it.
+    # International payments carry more fraud risk.
     if tx["is_international"] == 1:
-        score -= 15
+        score += 15
 
     # High purchase amounts should matter.
     if tx["amount_usd"] >= 1000:

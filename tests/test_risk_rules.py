@@ -47,3 +47,9 @@ def test_risky_device_raises_risk():
     very_risky = score_transaction(make_tx(device_risk_score=70))
     assert suspicious > safe
     assert very_risky > suspicious
+
+
+def test_international_payment_raises_risk():
+    domestic = score_transaction(make_tx(is_international=0))
+    international = score_transaction(make_tx(is_international=1))
+    assert international > domestic
