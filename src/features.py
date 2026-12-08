@@ -4,7 +4,8 @@ import pandas as pd
 
 
 def build_model_frame(transactions: pd.DataFrame, accounts: pd.DataFrame) -> pd.DataFrame:
-    df = transactions.merge(accounts, on="account_id", how="left")
+    # One row per account, so a repeated account row cannot duplicate payments.
+    df = transactions.merge(accounts.drop_duplicates("account_id"), on="account_id", how="left")
 
     df["is_large_amount"] = (df["amount_usd"] >= 1000).astype(int)
     df["login_pressure"] = pd.cut(
