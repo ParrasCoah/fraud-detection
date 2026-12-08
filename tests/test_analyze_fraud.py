@@ -101,16 +101,18 @@ def test_summary_does_not_modify_its_inputs():
     pd.testing.assert_frame_equal(chargebacks, chargebacks_before)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="KNOWN BUG: a chargeback listed twice for one payment is counted "
-    "twice, which can push a chargeback rate above 100%.",
-)
 def test_duplicate_chargeback_rows_are_not_double_counted():
     chargebacks = hand_chargebacks(transaction_ids=(1, 1, 3))
     summary = summarize_results(hand_scored(), chargebacks).set_index("risk_label")
     assert summary.loc["high", "chargebacks"] == 1
+    assert summary["chargebacks"].sum() == 2
     assert (summary["chargeback_rate"] <= 1).all()
+
+
+def test_duplicate_chargebacks_do_not_change_the_summary():
+    clean = summarize_results(hand_scored(), hand_chargebacks())
+    repeated = summarize_results(hand_scored(), hand_chargebacks((1, 1, 3, 3, 3)))
+    pd.testing.assert_frame_equal(clean, repeated)
 
 
 # ---------------------------------------------------------------------------

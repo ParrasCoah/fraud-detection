@@ -81,12 +81,8 @@ def test_input_frames_are_not_modified():
     pd.testing.assert_frame_equal(accounts, accounts_before)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="KNOWN BUG: a duplicated account row duplicates its transactions, "
-    "which inflates payment counts and dollar totals.",
-)
 def test_duplicate_account_rows_do_not_duplicate_transactions():
     accounts = pd.concat([tiny_accounts(), tiny_accounts().iloc[[0]]])
     frame = build_model_frame(tiny_transactions(), accounts)
     assert len(frame) == 2
+    assert frame["transaction_id"].is_unique
